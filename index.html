@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>youmen · Portfolio Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07060d;
+    --surface: #100e1c;
+    --line: rgba(255,255,255,.08);
+    --text: #f3f1fb;
+    --muted: #9a96b3;
+    --g1: #7c5cff;
+    --g2: #ff4fd8;
+    --g3: #22d3ee;
+    --grad: linear-gradient(120deg, var(--g1), var(--g2) 50%, var(--g3));
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ---------- animated background ---------- */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .45; animation: float 18s ease-in-out infinite; }
+  .orb.a { width: 520px; height: 520px; background: var(--g1); top: -140px; left: -120px; }
+  .orb.b { width: 460px; height: 460px; background: var(--g2); top: 30%; right: -160px; animation-delay: -6s; }
+  .orb.c { width: 420px; height: 420px; background: var(--g3); bottom: -160px; left: 25%; animation-delay: -12s; opacity: .3; }
+  .grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 10%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 10%, transparent 70%);
+    opacity: .5;
+  }
+  @keyframes float {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(60px,40px) scale(1.12); }
+    66% { transform: translate(-40px,70px) scale(.94); }
+  }
+
+  /* ---------- layout ---------- */
+  .wrap { width: min(1120px, 92%); margin: 0 auto; padding: 0 0 80px; }
+
+  header { text-align: center; padding: 96px 0 56px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line);
+    color: var(--muted); font-size: .85rem;
+    backdrop-filter: blur(10px);
+    animation: drop .9s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+
+  h1 {
+    font-family: 'Sora', sans-serif; font-weight: 800;
+    font-size: clamp(3.6rem, 12vw, 8rem);
+    letter-spacing: -.05em; line-height: 1; margin: 26px 0 18px;
+    background: var(--grad); background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 6s linear infinite, drop 1s .1s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes shine { to { background-position: 220% 0; } }
+  @keyframes drop { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: none; } }
+
+  .sub { color: var(--muted); max-width: 520px; margin: 0 auto 38px; font-size: 1.05rem; animation: drop 1s .25s cubic-bezier(.2,.8,.2,1) both; }
+
+  .search {
+    position: relative; max-width: 460px; margin: 0 auto;
+    animation: drop 1s .4s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .search input {
+    width: 100%; padding: 16px 22px 16px 52px; border-radius: 16px;
+    background: rgba(255,255,255,.04); border: 1px solid var(--line);
+    color: var(--text); font: inherit; outline: none;
+    transition: border-color .3s, box-shadow .3s, background .3s;
+  }
+  .search input::placeholder { color: #6f6b88; }
+  .search input:focus { border-color: var(--g1); background: rgba(255,255,255,.07); box-shadow: 0 0 0 4px rgba(124,92,255,.2), 0 10px 40px rgba(124,92,255,.25); }
+  .search svg { position: absolute; left: 20px; top: 50%; translate: 0 -50%; width: 20px; height: 20px; stroke: var(--muted); fill: none; stroke-width: 2; transition: stroke .3s; }
+  .search input:focus + svg { stroke: var(--g1); }
+
+  /* ---------- profile (portrait) ---------- */
+  .profile { display: flex; align-items: center; justify-content: center; gap: 44px; flex-wrap: wrap; margin-top: 8px; }
+  .portrait {
+    position: relative; display: block; width: 240px; aspect-ratio: 3 / 4; /* portrait view */
+    padding: 3px; border-radius: 28px; text-decoration: none;
+    background: conic-gradient(from var(--ang, 0deg), var(--g1), var(--g2), var(--g3), var(--g1));
+    animation: spin 6s linear infinite;
+    transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;
+    box-shadow: 0 30px 70px -25px rgba(124,92,255,.6);
+  }
+  @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  @keyframes spin { to { --ang: 360deg; } }
+  .portrait::before { /* glow behind */
+    content: ""; position: absolute; inset: 14px; z-index: -1; border-radius: 28px;
+    background: var(--grad); filter: blur(34px); opacity: .55; transition: opacity .5s;
+  }
+  .portrait img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center top;
+    display: block; border-radius: 25px; background: var(--surface);
+    transition: transform .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .portrait .clip { width: 100%; height: 100%; overflow: hidden; border-radius: 25px; }
+  .portrait:hover, .portrait:focus-visible { transform: translateY(-8px) rotate(-1.5deg); outline: none; }
+  .portrait:hover::before { opacity: .9; }
+  .portrait:hover img { transform: scale(1.08); }
+
+  .who { text-align: left; }
+  .who .handle { font-family: 'Sora', sans-serif; font-weight: 800; font-size: clamp(1.8rem, 5vw, 2.8rem); letter-spacing: -.03em; line-height: 1.1; }
+  .who .role { color: var(--muted); margin-top: 8px; }
+  @media (max-width: 560px) { .who { text-align: center; } }
+
+  .meta { display: flex; justify-content: space-between; align-items: center; margin: 64px 4px 22px; color: var(--muted); font-size: .92rem; }
+  .meta strong { color: var(--text); font-family: 'Sora', sans-serif; font-size: 1.2rem; }
+
+  /* ---------- cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+
+  .card {
+    --mx: 50%; --my: 50%;
+    position: relative; display: block; text-decoration: none; color: inherit;
+    padding: 2px; border-radius: 24px; isolation: isolate;
+    background: var(--line);
+    opacity: 0; transform: translateY(30px) scale(.97);
+    transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s;
+  }
+  .card.in { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s; }
+  /* gradient border that follows the cursor */
+  .card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
+    background: radial-gradient(260px circle at var(--mx) var(--my), var(--g2), var(--g1) 40%, transparent 70%);
+    opacity: 0; transition: opacity .4s;
+  }
+  .card:hover, .card:focus-visible { transform: translateY(-8px); box-shadow: 0 30px 60px -20px rgba(124,92,255,.5); outline: none; }
+  .card:hover::before, .card:focus-visible::before { opacity: 1; }
+
+  .inner {
+    position: relative; height: 100%; padding: 28px; border-radius: 22px; overflow: hidden;
+    background: linear-gradient(160deg, #15122a, var(--surface));
+  }
+  .inner::after { /* soft spotlight */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(320px circle at var(--mx) var(--my), rgba(255,255,255,.08), transparent 60%);
+    opacity: 0; transition: opacity .4s;
+  }
+  .card:hover .inner::after { opacity: 1; }
+
+  .icon {
+    width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+    background: var(--grad); background-size: 200% 200%;
+    font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.5rem; color: #fff;
+    box-shadow: 0 10px 30px -8px rgba(255,79,216,.6);
+    transition: transform .5s cubic-bezier(.3,1.6,.5,1), background-position .8s;
+  }
+  .card:hover .icon { transform: rotate(-8deg) scale(1.12); background-position: 100% 100%; }
+
+  .name { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 1.35rem; margin: 22px 0 6px; letter-spacing: -.02em; }
+  .url { color: var(--muted); font-size: .9rem; word-break: break-all; transition: color .3s; }
+  .card:hover .url { color: var(--g3); }
+
+  .visit {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: .9rem; font-weight: 500;
+  }
+  .arrow {
+    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.06); transition: background .35s, transform .35s;
+  }
+  .arrow svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2.2; transition: transform .35s; }
+  .card:hover .arrow { background: var(--grad); transform: scale(1.1); }
+  .card:hover .arrow svg { transform: translate(2px,-2px); }
+
+  /* ---------- empty + footer ---------- */
+  .empty { display: none; text-align: center; padding: 60px 0; color: var(--muted); }
+  .empty.show { display: block; animation: drop .5s both; }
+
+  footer { text-align: center; color: #6f6b88; font-size: .88rem; padding-bottom: 40px; }
+  footer b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  @media (max-width: 560px) {
+    header { padding-top: 64px; }
+    .cards { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+    .card { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+  <div class="grid"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <span class="badge"><span class="dot"></span> All my portfolio sites in one place</span>
+    <h1>youmen</h1>
+    <p class="sub">Tap any portfolio below to open the live site.</p>
+
+    <div class="search">
+      <input id="search" type="search" placeholder="Search portfolios..." autocomplete="off" aria-label="Search portfolios">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </div>
+  </header>
+
+  <!--
+  -->
+  <section class="profile">
+    <a class="portrait" href="me.html" target="_blank" rel="noopener noreferrer" aria-label="itz_youmen">
+      <div class="clip">
+        <img src="me.png" alt="itz_youmen" onerror="this.onerror=null;this.src=placeholder;">
+      </div>
+    </a>
+    <div class="who">
+      <p class="handle">itz_youmen</p>
+      <p class="role">Creator of the portfolios below</p>
+    </div>
+  </section>
+
+  <div class="meta">
+    <span><strong id="count">0</strong> Website/Portfolio</span>
+  </div>
+
+  <!-- portfolios -->
+  <main class="cards" id="cards">
+
+    <!-- Portfolio 1-->
+    <a class="card" href="https://dambe.vercel.app" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Dambe Warriors Of SArewa</h2>
+        <p class="url">https://dambe.vercel.app</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+    
+    <a class="card" href="https://u-menlogic.vercel.app" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">U-M Logic(Recharge Card)</h2>
+        <p class="url">https://u-menlogic.vercel.app</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+    <a class="card" href="https://um-space.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Android Phone</h2>
+        <p class="url">https://um-space.vercel.app/</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+    <a class="card" href="https://tabadacomputers.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Tabada Computers</h2>
+        <p class="url">https://tabadacomputers.vercel.app/</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+    <a class="card" href="https://umen-keypad.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Keypad Phone</h2>
+        <p class="url">https://umen-keypad.vercel.app/</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+    <a class="card" href="https://elsadaat-restaurant.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Elsadaat Restaurant</h2>
+        <p class="url">https://elsadaat-restaurant.vercel.app/</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+    <a class="card" href="https://dogonbaba.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Dogon Baba</h2>
+        <p class="url">https://dogonbaba.vercel.app/</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+    <a class="card" href="https://ymbusiness.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Ym Business</h2>
+        <p class="url">https://ymbusiness.vercel.app/</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+    <a class="card" href="https://yarimacomputers.kesug.com" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Yarima Computers</h2>
+        <p class="url">https://yarimacomputers.kesug.com</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+    <a class="card" href="https://yusuf-khady.kesug.com" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Yusuf Khady</h2>
+        <p class="url">https://yusuf-khady.kesug.com</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+    <a class="card" href="https://opay-app-orcin.vercel.app" target="_blank" rel="noopener noreferrer">
+      <div class="inner">
+        <div class="icon"></div>
+        <h2 class="name">Opay App</h2>
+        <p class="url">https://opay-app-orcin.vercel.app</p>
+        <div class="visit">
+          <span>Visit site</span>
+          <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </div>
+      </div>
+    </a>
+    <!---->
+
+  </main>
+
+  <p class="empty" id="empty">No portfolio matches your search.</p>
+
+  <footer>Built by <b>youmen</b></footer>
+</div>
+
+<script>
+  // shown only until you add your own photo file
+  const placeholder = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2160"/><stop offset="1" stop-color="#4a1d5e"/></linearGradient></defs><rect width="300" height="400" fill="url(#g)"/><circle cx="150" cy="150" r="54" fill="#ffffff" fill-opacity=".25"/><path d="M50 400c0-82 45-130 100-130s100 48 100 130z" fill="#ffffff" fill-opacity=".25"/></svg>');
+
+  const cards = [...document.querySelectorAll('.card')];
+  const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
+  const search = document.getElementById('search');
+
+  // auto letter icon from the website name
+  cards.forEach(c => {
+    const name = c.querySelector('.name').textContent.trim();
+    c.querySelector('.icon').textContent = (name[0] || '?').toUpperCase();
+  });
+
+  // staggered entrance
+  cards.forEach((c, i) => setTimeout(() => c.classList.add('in'), 500 + i * 110));
+
+  // cursor-following glow
+  cards.forEach(c => {
+    c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  // animated counter
+  function countTo(n) {
+    const start = +count.textContent, t0 = performance.now();
+    (function step(t) {
+      const p = Math.min((t - t0) / 600, 1);
+      count.textContent = Math.round(start + (n - start) * p);
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  countTo(cards.length);
+
+  // live search
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(c => {
+      const text = (c.querySelector('.name').textContent + ' ' + c.querySelector('.url').textContent).toLowerCase();
+      const match = text.includes(q);
+      c.style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+    empty.classList.toggle('show', shown === 0);
+    countTo(shown);
+  });
+</script>
+</body>
+</html>
